@@ -3,6 +3,25 @@
 Tài khoản dùng thử: 300 USD (7.754.701 đ), **hết hạn 01/03/2027**. Không bấm **Upgrade** → không bao giờ bị trừ tiền thẻ.
 Máy chủ: `medrag` – e2-highmem-2 (2 vCPU, 16 GB RAM), Singapore (`asia-southeast1-b`), Ubuntu 24.04, ổ 50 GB.
 
+**Đã triển khai 30/11/2026:**
+
+| | |
+|---|---|
+| Web | **https://tracuuyte.duckdns.org** (API: `/api/...`) |
+| IP tĩnh | `35.240.176.19` (`medrag-ip`) – tên miền DuckDNS trỏ vào đây |
+| Dự án GCP chứa máy | **My First Project** (`project-c1a60b73-6927-4af2-8a7`, gắn tài khoản thanh toán dùng thử) |
+| Dự án chứa OAuth (đăng nhập Google) | `tra-cuu-y-te` – client `frontend`, origin đã thêm `https://tracuuyte.duckdns.org` |
+| Tường lửa | `medrag-allow-web` (tcp 80, 443; udp 443) |
+| APK | `D:\Android_Data\apk\tra-cuu-y-te_20261130_1910.apk` (gọi `https://tracuuyte.duckdns.org/api`) |
+| gcloud CLI trên laptop | `D:\google-cloud-sdk\bin\gcloud.cmd` (đã đăng nhập) |
+
+Lệnh nhanh từ laptop (thay cho bấm trên web):
+```
+D:\google-cloud-sdk\bin\gcloud.cmd compute instances stop medrag --zone asia-southeast1-b    # tắt máy
+D:\google-cloud-sdk\bin\gcloud.cmd compute instances start medrag --zone asia-southeast1-b   # bật máy
+D:\google-cloud-sdk\bin\gcloud.cmd compute ssh medrag --zone asia-southeast1-b               # vào dòng lệnh máy chủ
+```
+
 ## 0. Các bước triển khai lần đầu
 
 File triển khai ở thư mục `deploy/`: `docker-compose.yml` (cấu hình máy chủ), `Caddyfile` + `web.Dockerfile`
