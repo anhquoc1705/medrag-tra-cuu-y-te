@@ -8,7 +8,7 @@
         android:gravity="center">
         <shape android:shape="rectangle">
             <corners android:radius="24dp" />
-            <solid android:color="#1D6B62" />
+            <solid android:color="#D32F2F" />
         </shape>
     </item>
     <item

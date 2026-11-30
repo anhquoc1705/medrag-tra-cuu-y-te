@@ -9,6 +9,7 @@
   --line: #d9e3e0;
   --pine: #1d6b62;
   --pine-soft: #e3f0ed;
+  --logo: #d32f2f; /* 30/11 (SV chọn): logo chữ thập nền đỏ, phần còn lại giữ màu xanh */
   --user: #eef3f2;
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -27,6 +28,7 @@
     --line: #2a3a37;
     --pine: #5fbfb1;
     --pine-soft: #1c3431;
+    --logo: #e5484d;
     --user: #1d2a28;
     --danger: #ff8a7a;
     --danger-soft: #3a1c19;
@@ -46,6 +48,7 @@
   --color-line: var(--line);
   --color-pine: var(--pine);
   --color-pine-soft: var(--pine-soft);
+  --color-logo: var(--logo);
   --color-user: var(--user);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);

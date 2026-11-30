@@ -4,7 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File frontend\build-apk.ps1 -ApiUrl https://ten-may-chu.duckdns.org
 #
 # -ApiUrl: địa chỉ backend ghi sẵn vào app. Không bắt buộc – sau khi cài vẫn đổi được trong app (menu ☰ → "Máy chủ").
-# Kết quả: frontend\android\app\build\outputs\apk\debug\app-debug.apk (bản debug: tự ký, cài trực tiếp được).
+# Kết quả: D:\Android_Data\apk\tra-cuu-y-te_<ngày_giờ>.apk (bản debug: tự ký, cài trực tiếp được).
 # Cần: JDK 21 (C:\Program Files\Java\jdk-21.0.10), Android SDK ở D:\Android_Data\sdk (cài cùng Android Studio, đã chuyển từ ổ C).
 
 param([string]$ApiUrl = "")
@@ -30,4 +30,9 @@ Set-Location (Join-Path $Frontend "android")
 if ($LASTEXITCODE -ne 0) { throw "Gradle build lỗi" }
 
 $apk = Join-Path $Frontend "android\app\build\outputs\apk\debug\app-debug.apk"
-Write-Host ("Xong: {0} ({1:N1} MB)" -f $apk, ((Get-Item $apk).Length / 1MB))
+# 30/11 (SV yêu cầu): lưu mỗi bản build vào D:\Android_Data\apk, tên kèm ngày giờ (không để APK trong repo công khai)
+$store = "D:\Android_Data\apk"
+if (-not (Test-Path $store)) { New-Item -ItemType Directory -Path $store | Out-Null }
+$saved = Join-Path $store ("tra-cuu-y-te_{0}.apk" -f (Get-Date -Format "yyyyMMdd_HHmm"))
+Copy-Item $apk $saved
+Write-Host ("Xong: {0} ({1:N1} MB)" -f $saved, ((Get-Item $saved).Length / 1MB))

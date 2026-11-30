@@ -61,11 +61,11 @@ export function ChatIcon({ className = "size-[18px]" }: { className?: string }) 
 }
 
 export function Logo({ className = "size-8" }: { className?: string }) {
-  // cùng hình với public/favicon.svg; màu theo --pine để đổi theo chế độ sáng/tối
+  // cùng hình với public/favicon.svg; màu theo --logo (đỏ) để đổi theo chế độ sáng/tối
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={`flex-none ${className}`}>
-      <rect width="32" height="32" rx="8" className="fill-pine" />
-      <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" className="fill-surface" />
+      <rect width="32" height="32" rx="8" className="fill-logo" />
+      <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z" className="fill-white" />
     </svg>
   );
 }
@@ -75,7 +75,7 @@ export function Brand({ subtitle, className = "" }: { subtitle: string; classNam
     <div className={`flex items-center gap-3 ${className}`}>
       <Logo className="size-11" />
       <div className="flex min-w-0 flex-col gap-0.5 text-left">
-        <b className="text-[19px] leading-tight tracking-tight text-pine">Tra cứu y tế</b>
+        <b className="text-[19px] leading-tight tracking-tight text-ink">Tra cứu y tế</b>
         <span className="truncate text-xs text-muted">{subtitle}</span>
       </div>
     </div>

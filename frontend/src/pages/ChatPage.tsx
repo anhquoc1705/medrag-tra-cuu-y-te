@@ -6,6 +6,7 @@ import { AnswerCard } from "../components/AnswerCard";
 import { LoginDialog } from "../components/LoginDialog";
 import { SourcePanel } from "../components/SourcePanel";
 import { Avatar, Brand, Button, ChatIcon, ErrorNote, LogoutButton, Spinner } from "../components/ui";
+import { useSpeechInput } from "../speech";
 import type { ChatResult, Turn } from "../types";
 
 // Trang hỏi đáp.
@@ -73,6 +74,13 @@ export function ChatPage() {
   const [listError, setListError] = useState<string | null>(null);
   const [loadingConv, setLoadingConv] = useState(false);
   const [draft, setDraft] = useState("");
+  // Mic (30/11): chữ nói được nối vào phần đã gõ trước khi bấm mic
+  const micBase = useRef("");
+  const speech = useSpeechInput((text) => setDraft((micBase.current ? `${micBase.current} ` : "") + text.trim()));
+  const toggleMic = () => {
+    if (!speech.listening) micBase.current = draft.trim();
+    speech.toggle();
+  };
   const [topics, setTopics] = useState<string[]>([]);
   const [menuOpen, setMenuOpen] = useState(false); // menu trượt trên màn hình hẹp
   const narrow = window.matchMedia("(max-width: 900px)").matches; // gợi ý ngắn trong ô nhập để không bị xuống dòng
@@ -177,6 +185,7 @@ export function ChatPage() {
     const update = (patch: Partial<Turn>) =>
       setTurns((t) => ({ ...t, [convId]: (t[convId] ?? []).map((x) => (x.id === turnId ? { ...x, ...patch } : x)) }));
     setTurns((t) => ({ ...t, [convId]: [...(t[convId] ?? []), { id: turnId, question }] }));
+    if (speech.listening) speech.stop();
     setDraft("");
     setPending(true);
     try {
@@ -246,7 +255,7 @@ export function ChatPage() {
             setSource(null);
             setMenuOpen(false);
           }}
-          className="flex items-center justify-center gap-2 rounded-xl border border-pine/30 bg-pine-soft px-3 py-3 text-[15px] font-semibold text-pine hover:border-pine"
+          className="flex items-center justify-center gap-2 rounded-xl border border-pine/30 bg-pine-soft px-3 py-3 text-[15px] font-semibold text-ink hover:border-pine"
         >
           <span aria-hidden="true" className="text-xl leading-none">
             +
@@ -361,7 +370,7 @@ export function ChatPage() {
                 <p className="text-sm text-muted">Câu trả lời tổng hợp từ tài liệu của Bộ Y tế, WHO, MedlinePlus và Hội Tim mạch Việt Nam, kèm số trích dẫn để đối chiếu.</p>
                 {topics.length > 0 && (
                   <details className="rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-sm">
-                    <summary className="cursor-pointer font-medium">Hệ thống hỗ trợ {topics.length} bệnh ở người trưởng thành – xem danh sách</summary>
+                    <summary className="cursor-pointer font-medium">Xem danh sách</summary>
                     <ul className="mt-2 flex flex-wrap gap-1.5">
                       {topics.map((t) => (
                         <li key={t} className="rounded-full bg-user px-2.5 py-0.5 text-[13px]">
@@ -410,23 +419,57 @@ export function ChatPage() {
         </div>
 
         <div className="border-t border-line bg-surface px-6 py-3.5 max-[900px]:px-4">
-          <form onSubmit={onSubmit} className="mx-auto flex max-w-[720px] gap-2">
+          {/* 30/11 (SV chọn): nút gửi hình tròn mũi tên lên, nằm bên trong ô nhập (thay nút chữ "Gửi") */}
+          <form
+            onSubmit={onSubmit}
+            className="relative mx-auto flex max-w-[720px] items-center rounded-[24px] border border-line bg-paper focus-within:border-pine"
+          >
             <textarea
               aria-label="Câu hỏi"
-              placeholder={narrow ? "Hỏi về một bệnh…" : "Hỏi về một bệnh, ví dụ: tiểu đường, huyết áp, hen, viêm gan…"}
+              placeholder={narrow ? "Bạn muốn hỏi gì về sức khỏe?" : "Bạn muốn tìm hiểu điều gì về sức khỏe hôm nay?"}
               maxLength={1000}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKeyDown}
-              className="h-[46px] min-w-0 flex-1 resize-none rounded-[10px] border border-line bg-paper px-3 py-2.5 text-ink placeholder:text-muted focus:border-pine focus:outline-none"
+              className={`h-[48px] min-w-0 flex-1 resize-none bg-transparent py-3 pl-4 text-ink placeholder:text-muted focus:outline-none ${
+                speech.supported ? "pr-[92px]" : "pr-14"
+              }`}
             />
-            <button type="submit" disabled={pending || !draft.trim()} className="rounded-[10px] bg-pine px-[18px] font-semibold text-surface disabled:opacity-50">
-              Gửi
+            {speech.supported && (
+              <button
+                type="button"
+                onClick={toggleMic}
+                disabled={pending}
+                aria-label={speech.listening ? "Dừng ghi âm" : "Nói câu hỏi"}
+                aria-pressed={speech.listening}
+                title={speech.listening ? "Dừng" : "Nói thay vì gõ"}
+                className={`absolute right-12 grid size-9 place-items-center rounded-full transition-colors disabled:opacity-40 ${
+                  speech.listening ? "animate-pulse bg-danger text-white" : "text-muted hover:bg-pine-soft hover:text-pine"
+                }`}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="9" y="3" width="6" height="11" rx="3" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+                </svg>
+              </button>
+            )}
+            <button
+              type="submit"
+              aria-label="Gửi câu hỏi"
+              title="Gửi"
+              disabled={pending || !draft.trim()}
+              className="absolute right-1.5 grid size-9 place-items-center rounded-full bg-pine text-white transition-opacity disabled:opacity-40"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 19V5M5 12l7-7 7 7" />
+              </svg>
             </button>
           </form>
-          <p className="mx-auto mt-1.5 max-w-[720px] text-[11.5px] text-muted">
-            Câu trả lời dựa trên tài liệu của Bộ Y tế, WHO, MedlinePlus và Hội Tim mạch Việt Nam. Bấm số trong ô vuông để xem đoạn gốc.
-          </p>
+          {(speech.listening || speech.error) && (
+            <p role="status" className={`mx-auto mt-1.5 max-w-[720px] px-4 text-xs ${speech.error ? "text-danger" : "text-muted"}`}>
+              {speech.error ?? "Đang nghe… nói câu hỏi của bạn, xong bấm lại nút mic hoặc ngừng nói. Xem lại chữ trước khi gửi."}
+            </p>
+          )}
         </div>
       </main>
 
