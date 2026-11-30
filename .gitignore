@@ -36,3 +36,7 @@ docs/nhat-ky-ky-thuat.md
 # Tài liệu gốc tải về (tái tạo bằng pipeline/download.py)
 data/raw/**/*.html
 data/raw/**/*.xml
+
+# File cấu hình máy chủ (chứa key) – chỉ .env.example được lên GitHub
+.env.*
+!.env.example

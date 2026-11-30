@@ -1,0 +1,2 @@
+# Script chạy trên máy chủ Linux phải xuống dòng kiểu LF (kiểu CRLF của Windows làm bash báo lỗi)
+*.sh text eol=lf

@@ -1,0 +1,17 @@
+# Build context của deploy/web.Dockerfile là thư mục gốc – chỉ cần frontend/ + deploy/Caddyfile
+.git
+.env
+.env.*
+.venv
+**/node_modules
+**/__pycache__
+frontend/dist
+frontend/android
+data
+eval
+docs
+pipeline
+tai_lieu
+graphify-out
+.claude
+skill

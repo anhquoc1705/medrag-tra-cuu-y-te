@@ -1,0 +1,106 @@
+# Máy chủ Google Cloud (e2-highmem-2, Ubuntu 24.04). Khác bản docker-compose.yml ở máy SV:
+#  - Elasticsearch / Milvus / PostgreSQL / backend KHÔNG mở cổng ra ngoài – chỉ Caddy (80, 443) nhận kết nối.
+#  - Caddy: HTTPS tự động (Let's Encrypt) cho tên miền DuckDNS, phục vụ giao diện web, chuyển /api/* vào backend.
+#  - restart: unless-stopped → tắt / bật máy (Stop / Start trên Google Cloud) là web tự chạy lại.
+# Chạy (từ thư mục gốc dự án trên máy chủ):  docker compose -f deploy/docker-compose.yml up -d --build
+# File .env ở thư mục gốc dự án (tạo bằng deploy/tao-env-may-chu.ps1 trên máy SV rồi tải lên).
+
+name: medrag
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -vq '\"status\":\"red\"'"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+
+  milvus:
+    image: milvusdb/milvus:v2.5.27
+    restart: unless-stopped
+    command: ["milvus", "run", "standalone"]
+    security_opt:
+      - seccomp:unconfined
+    environment:
+      ETCD_USE_EMBED: "true"
+      ETCD_DATA_DIR: /var/lib/milvus/etcd
+      ETCD_CONFIG_PATH: /milvus/configs/embedEtcd.yaml
+      COMMON_STORAGETYPE: local
+    volumes:
+      - milvus_data:/var/lib/milvus
+      - ../milvus/embedEtcd.yaml:/milvus/configs/embedEtcd.yaml:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9091/healthz"]
+      interval: 30s
+      timeout: 20s
+      start_period: 90s
+      retries: 3
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-medrag}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-medrag}
+      POSTGRES_DB: ${POSTGRES_DB:-medrag}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-medrag}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      ES_URL: http://elasticsearch:9200
+      MILVUS_URI: http://milvus:19530
+      DATABASE_URL: postgresql://${POSTGRES_USER:-medrag}:${POSTGRES_PASSWORD:-medrag}@postgres:5432/${POSTGRES_DB:-medrag}
+      HF_HOME: /models                     # bge-m3 (~2,3 GB) tải lần đầu, giữ trong volume hf_models
+      CORS_ORIGINS: https://localhost      # app Android (Capacitor); web cùng địa chỉ với /api nên không cần CORS
+    volumes:
+      - hf_models:/models
+      - ../data/catalog:/data/catalog:ro   # backend đọc topics.csv / documents.csv (đường dẫn /data/catalog trong container)
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+      milvus:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Chưa đặt DOMAIN trong .env (vd. ten-ban.duckdns.org)}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - caddy_data:/data        # chứng chỉ HTTPS – giữ lại để không phải xin lại mỗi lần khởi động
+      - caddy_config:/config
+    depends_on:
+      - backend
+
+volumes:
+  es_data:
+  milvus_data:
+  pg_data:
+  hf_models:
+  caddy_data:
+  caddy_config:

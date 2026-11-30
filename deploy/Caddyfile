@@ -1,0 +1,26 @@
+# Caddy: HTTPS tự động cho {$DOMAIN} (vd. ten-ban.duckdns.org – đặt trong .env).
+# /api/*  → backend FastAPI (bỏ tiền tố /api trước khi chuyển)
+# còn lại → giao diện React đã build (/srv); đường dẫn lạ (vd. /admin) trả về index.html để React Router xử lý.
+{$DOMAIN} {
+	encode zstd gzip
+
+	handle_path /api/* {
+		reverse_proxy backend:8000 {
+			transport http {
+				read_timeout 180s   # hỏi đáp có Guardrails có lúc ~30–60 s khi dịch vụ LLM miễn phí chậm
+			}
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

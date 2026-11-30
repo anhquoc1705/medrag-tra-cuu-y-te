@@ -1,28 +1,34 @@
+# 30/11/2026: GHIM đúng phiên bản đang chạy tốt trên máy SV (trước đây ">=" → máy chủ có thể cài bản mới hơn, lỗi khác máy).
+# Nâng cấp thư viện: thử trên máy SV trước, rồi sửa số phiên bản ở đây.
+
 # Web API
-fastapi>=0.115
-uvicorn[standard]>=0.30
-pydantic-settings>=2.4
+fastapi==0.143.0
+uvicorn[standard]==0.54.0
+pydantic-settings==2.15.0
 
 # Kết nối kho dữ liệu (client phải khớp phiên bản server trong docker-compose.yml)
-elasticsearch>=8.15,<9      # server Elasticsearch 8.15
-pymilvus>=2.5,<2.6          # server Milvus 2.5 (pymilvus 2.4.x không chạy được trên Python 3.14: grpcio cũ / pkg_resources)
-psycopg[binary]>=3.2        # PostgreSQL 16
-sqlalchemy>=2.0             # ghi log hội thoại / Guardrails
+elasticsearch==8.19.3       # server Elasticsearch 8.15 (client 8.x)
+pymilvus==2.5.18            # server Milvus 2.5 (pymilvus 2.4.x không chạy được trên Python 3.14: grpcio cũ / pkg_resources)
+psycopg[binary]==3.3.6      # PostgreSQL 16
+sqlalchemy==2.1.5           # ghi log hội thoại / Guardrails
 
-# Embedding bge-m3 chạy trên CPU (torch bản CPU: pip install torch --index-url https://download.pytorch.org/whl/cpu)
-torch>=2.9
-sentence-transformers>=5.0
+# Embedding bge-m3 chạy trên CPU. torch bản CPU cài TRƯỚC, từ kho riêng của PyTorch (Dockerfile làm sẵn):
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+# (cài thẳng từ PyPI trên Linux sẽ kéo bản có CUDA, nặng thêm vài GB mà máy chủ không có GPU)
+torch==2.14.1
+sentence-transformers==6.1.0
+transformers==5.19.0
 
 # LLM qua LangChain: Qwen (Groq), Llama 3 (Cloudflare Workers AI), Gemini (thay GPT-4o)
-langchain-core>=1.0
-langchain-groq>=1.0
-langchain-cloudflare>=0.4
-langchain-google-genai>=4.0
+langchain-core==1.8.1
+langchain-groq==1.1.3
+langchain-cloudflare==0.4.2
+langchain-google-genai==4.4.2
 
 # Tài khoản (GĐ 8): token đăng nhập. Băm mật khẩu dùng hashlib.scrypt (thư viện chuẩn);
 # xác thực Google dùng google-auth (đã có sẵn, đi kèm langchain-google-genai).
-PyJWT>=2.9
-google-auth>=2.30
+PyJWT==2.15.1
+google-auth==2.62.0
 
 # Chỉ cho đánh giá GĐ 9 (eval/ragas_eval.py), máy chủ web không cần. Python 3.14 / Windows: scikit-network
 # (ragas dùng cho sinh bộ câu hỏi) chưa có bản dựng sẵn → cài tay, KHÔNG để pip tự kéo:
