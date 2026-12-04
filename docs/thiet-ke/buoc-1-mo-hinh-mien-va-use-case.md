@@ -1,6 +1,6 @@
 # ICONIX – Bước 1: Mô hình miền và Use case
 
-Lập từ code hiện tại (kỹ nghệ ngược), ngày 03/11/2026. Sơ đồ: `01-mo-hinh-mien.puml`, `02-use-case.puml`.
+Lập từ code hiện tại (kỹ nghệ ngược), ngày 03/11/2026. Sơ đồ: `01-mo-hinh-mien.drawio`, `02-use-case.drawio`.
 
 ## 1. Mô hình miền
 
@@ -47,10 +47,14 @@ Lập từ code hiện tại (kỹ nghệ ngược), ngày 03/11/2026. Sơ đồ
 | UC11 | Cấu hình hệ thống | Quản trị viên | `admin/Config.tsx` | `GET/PUT /admin/settings`, `POST /admin/settings/reset` |
 | UC12 | So sánh cấu hình | Quản trị viên | `admin/Config.tsx` | `POST /admin/compare` |
 | UC13 | Khoá / mở khoá người dùng | Quản trị viên | `admin/Users.tsx` | `GET /admin/users`, `PATCH /admin/users/{id}` |
+| UC14 | Xem danh sách bệnh hỗ trợ | Khách | `ChatPage.tsx` (nút "Xem danh sách") | `GET /topics` |
+| UC15 | Nhập câu hỏi bằng giọng nói (mở rộng UC01) | Khách | `ChatPage.tsx: toggleMic`, `speech.ts` | – (nhận dạng giọng nói trên trình duyệt / Android) |
 
 Không đưa vào use case: `POST /search` (`search_api.py`) và `GET /health` – dùng cho đánh giá và kiểm tra kỹ thuật, không có trên giao diện.
 
 ## 4. Phát hiện cần SV quyết định
+
+**Đã áp dụng phương án đề xuất (01/12/2026, SV yêu cầu "thiết kế nốt ICONIX"; SV có thể đổi lại):** (1) → (b) không đưa vào sơ đồ use case, mô tả ở phần cài đặt; (2) → tác nhân chung "Người dùng", ghi vào phần sửa đề cương; (3) → ghi vào hạn chế; (4) → ghi rõ trong đặc tả UC11–UC13; (5) → luồng phụ của UC01. Cập nhật theo code mới: thêm UC14 (danh sách bệnh), UC15 (giọng nói); app Android dùng chung các use case của web.
 
 1. **Nạp / duyệt tài liệu không có giao diện** – làm bằng script (`pipeline/download.py`, chia đoạn, `pipeline/index.py`). Chọn: (a) thêm tác nhân "Người quản trị dữ liệu" + use case "Nạp và lập chỉ mục tài liệu" thực hiện qua script, hoặc (b) không đưa vào sơ đồ, chỉ mô tả ở phần cài đặt.
 2. **Đề cương mục 5 nhắc "hỗ trợ bệnh nhân và bác sĩ"** – hệ thống không có vai trò bác sĩ riêng. Cần thống nhất cách gọi tác nhân (Người dùng chung) hoặc ghi vào phần sửa đề cương.
