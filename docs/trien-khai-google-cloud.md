@@ -63,6 +63,15 @@ Milvus, PostgreSQL (chỉ trong máy chủ, không mở ra ngoài).
 | Tiền ổ đĩa 50 GB | ~5.000 đ/ngày | ~5.000 đ/ngày (vẫn tính) |
 | Dữ liệu | giữ nguyên | **giữ nguyên** (không mất gì) |
 
+**Cách nhanh nhất – gõ lệnh trong terminal VS Code (đứng ở thư mục đồ án):**
+```
+deploy\bat-may-chu      # bật máy, tự chờ đến khi web chạy được rồi báo "Xong" (2–5 phút)
+deploy\tat-may-chu      # tắt máy
+```
+(Trong PowerShell gõ `.\deploy\bat-may-chu` nếu lệnh không chạy. Script chính: `deploy\may-chu.ps1`.)
+
+Hoặc bấm trên trang web Google Cloud như dưới đây.
+
 **Tắt máy:**
 1. Vào https://console.cloud.google.com → menu ☰ → **Compute Engine** → **VM instances**.
 2. Tích ô vuông cạnh máy **medrag**.

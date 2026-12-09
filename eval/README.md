@@ -38,7 +38,9 @@ Lưu ý: 96 câu đầu (Q001–Q096) đã được dùng khi tinh chỉnh Guard
 | `reviewed_by` | Người rà soát chuyên môn |
 | `split` | `dev` / `test` (xem bên dưới) |
 
-Tất cả câu hỏi là dữ liệu tự tạo, không dùng câu hỏi/hồ sơ bệnh nhân thật.
+Tất cả câu hỏi là dữ liệu tự tạo, không dùng câu hỏi/hồ sơ bệnh nhân thật. Cả 150 câu do sinh viên Nguyễn Anh Quốc soạn, gán nhãn và rà soát (`reviewed_by`); chưa có chuyên gia y tế duyệt.
+
+Chồng lấn dev/test: tập được chia theo câu hỏi, không theo tài liệu, nên 54/62 câu test có nhãn dùng đáp án nằm trong tài liệu mà tập dev cũng dùng (6/62 câu trùng đúng đoạn đáp án với một câu dev).
 
 ## Đo chất lượng truy xuất (GĐ 4)
 
