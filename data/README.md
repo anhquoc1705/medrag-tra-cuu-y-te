@@ -42,7 +42,7 @@ data/
 - `document_type`: `guideline` | `policy` | `technical_report` | `statistics` | `handbook` | `patient_information` | `legal`
 - `target_population`: `health_workers` (tài liệu chuyên môn) | `general_public` (thông tin phổ thông)
 - Ngày: `YYYY-MM-DD`; nếu chưa xác minh được ngày cụ thể thì ghi `YYYY-MM` hoặc `YYYY`.
-- `review_status`: `planned` (đã vào danh mục, chưa tải) → `collected` → `pending_review` → `approved` / `rejected`; khi bị thay thế: `superseded` → `archived`. Bản chính thức chỉ lập chỉ mục tài liệu `approved` (`index.py --approved-only`); trong lúc phát triển đang lập chỉ mục cả tài liệu `collected` (chưa tài liệu nào được duyệt).
+- `review_status`: `planned` (đã vào danh mục, chưa tải) → `collected` → `pending_review` → `approved` / `rejected`; khi bị thay thế: `superseded` → `archived`. Bản chính thức chỉ lập chỉ mục tài liệu `approved` (`index.py --approved-only`); toàn bộ 372 tài liệu đã được sinh viên duyệt (`approved`, `reviewed_by` = Nguyễn Anh Quốc) ở mức chất lượng thu thập (đúng nguồn ưu tiên, đúng bệnh, bản mới nhất còn hiệu lực, văn bản trích đọc được); chưa có chuyên gia y tế thẩm định nội dung.
 - Kiểm tra hiệu lực văn bản Bộ Y tế trên https://vbpl.vn/boyte/ trước khi duyệt.
 
 ## Mở rộng dữ liệu

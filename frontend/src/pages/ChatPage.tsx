@@ -58,7 +58,7 @@ function SavePill({ saved }: { saved: boolean }) {
           <path d="M10 5.5v5.5M10 13.8v.2" className="fill-none stroke-surface" strokeWidth={2} strokeLinecap="round" />
         )}
       </svg>
-      {saved ? "Đã lưu vào lịch sử" : "Chế độ khách · không lưu"}
+      {saved ? "Đã lưu vào lịch sử" : "Chế độ khách · không lưu lịch sử"}
     </span>
   );
 }
@@ -160,7 +160,9 @@ export function ChatPage() {
   );
 
   async function deleteConv(conv: Conv) {
-    if (!window.confirm(`Xoá cuộc hỏi đáp “${conv.title}”?`)) return;
+    if (!window.confirm(`Xoá cuộc hỏi đáp “${conv.title}” khỏi lịch sử của bạn?
+
+Lưu ý: câu hỏi và câu trả lời vẫn được giữ trong nhật ký hệ thống để quản trị viên theo dõi chất lượng (người dùng khác không xem được) cho đến khi quản trị viên xoá.`)) return;
     try {
       if (user && conv.serverId) await api(`/conversations/${conv.serverId}`, { method: "DELETE" });
       setConvs((cs) => cs.filter((c) => c.id !== conv.id));
