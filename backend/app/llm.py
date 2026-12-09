@@ -67,9 +67,13 @@ def get_llm(provider: str | None = None, model: str | None = None, max_tokens: i
 
         if not (s.cloudflare_account_id and s.cloudflare_api_token):
             raise ValueError("Thiếu CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN trong .env")
+        # Qwen trên Cloudflare mặc định "suy nghĩ" trước và có thể dùng hết max_tokens cho phần đó → nội dung rỗng
+        # (kiểm thử TC36, 09/12/2026). Tắt suy nghĩ để bản dự phòng trả lời được với cùng giới hạn token.
+        extra = {"chat_template_kwargs": {"enable_thinking": False}} if model.startswith("@cf/qwen/") else {}
         return ChatCloudflareWorkersAI(model=model, account_id=s.cloudflare_account_id,
                                        api_token=s.cloudflare_api_token, temperature=s.llm_temperature,
-                                       max_tokens=max_tokens, request_timeout=TIMEOUT, max_retries=2)
+                                       max_tokens=max_tokens, request_timeout=TIMEOUT, max_retries=2,
+                                       model_kwargs=extra)
     from langchain_google_genai import ChatGoogleGenerativeAI
 
     if not s.gemini_api_key:

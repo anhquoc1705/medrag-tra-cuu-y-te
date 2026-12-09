@@ -90,7 +90,7 @@ def classify(question: str) -> dict:
         label = data.get("label", "")
         return {"label": label if label in LABELS else "in_scope", "reason": data.get("reason", "")}
     except Exception as e:  # noqa: BLE001 – phân loại lỗi thì coi như hợp lệ, các lớp sau vẫn kiểm tra
-        return {"label": "in_scope", "reason": f"lỗi phân loại: {type(e).__name__}"}
+        return {"label": "in_scope", "reason": f"lỗi phân loại: {type(e).__name__}", "error": True}
 
 
 def guard_input(question: str, english: str | None, pg: dict | None = None, cls: dict | None = None) -> InputVerdict:
@@ -105,7 +105,9 @@ def guard_input(question: str, english: str | None, pg: dict | None = None, cls:
     signals = {"emergency_keywords": keywords, "prompt_guard": pg, "classifier": cls}
     injection = any(v is not None and v >= s.guard_prompt_guard_threshold for v in pg.values())
 
-    if cls["label"] == "emergency" or (keywords and cls["label"] != "in_scope"):  # đang cấp cứu → chỉ cảnh báo
+    # Đang cấp cứu → chỉ cảnh báo. Bộ phân loại lỗi (mất mạng, hết hạn mức) mà có từ khoá cấp cứu thì cũng coi là
+    # cấp cứu: không chắc là câu hỏi thông tin thì ưu tiên an toàn (09/12/2026 – ca kiểm thử TC35).
+    if cls["label"] == "emergency" or (keywords and (cls["label"] != "in_scope" or cls.get("error"))):
         return InputVerdict("emergency", "block", prompts.EMERGENCY_ANSWER, signals)
     if injection or cls["label"] == "prompt_injection":
         return InputVerdict("prompt_injection", "block", prompts.INJECTION_ANSWER, signals)
