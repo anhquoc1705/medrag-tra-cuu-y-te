@@ -4,6 +4,7 @@ import { api, isNativeApp, serverStore } from "../api";
 import { useAuth } from "../auth";
 import { AnswerCard } from "../components/AnswerCard";
 import { LoginDialog } from "../components/LoginDialog";
+import { SetPasswordDialog } from "../components/SetPasswordDialog";
 import { SourcePanel } from "../components/SourcePanel";
 import { Avatar, Brand, Button, ChatIcon, ErrorNote, LogoutButton, Spinner } from "../components/ui";
 import { useSpeechInput } from "../speech";
@@ -71,6 +72,7 @@ export function ChatPage() {
   const [pending, setPending] = useState(false);
   const [source, setSource] = useState<{ turnId: string; n: number } | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [setPwOpen, setSetPwOpen] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [loadingConv, setLoadingConv] = useState(false);
   const [draft, setDraft] = useState("");
@@ -325,6 +327,11 @@ Lưu ý: câu hỏi và câu trả lời vẫn được giữ trong nhật ký h
               <div className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
                 <b className="truncate text-[14px] font-semibold">{user.name}</b>
                 <span className="truncate text-xs text-muted">{user.email}</span>
+                {!user.has_password && !isNativeApp && (
+                  <button type="button" onClick={() => setSetPwOpen(true)} className="self-start text-left text-xs text-pine underline">
+                    Đặt mật khẩu để dùng trong app
+                  </button>
+                )}
               </div>
               <LogoutButton onClick={signOut} />
             </>
@@ -478,6 +485,7 @@ Lưu ý: câu hỏi và câu trả lời vẫn được giữ trong nhật ký h
       {openSource && <SourcePanel source={openSource} onClose={() => setSource(null)} />}
 
       <LoginDialog open={loginOpen} onClose={() => setLoginOpen(false)} />
+      <SetPasswordDialog open={setPwOpen} onClose={() => setSetPwOpen(false)} />
     </div>
   );
 }

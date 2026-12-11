@@ -73,7 +73,7 @@ export function LoginDialog({ open, onClose, title = "Đăng nhập hoặc đăn
       if (r.exists && !r.has_password)
         throw new Error(
           isNativeApp
-            ? "Email này đã đăng ký bằng Google – trong app chỉ đăng nhập được bằng email/mật khẩu; hãy dùng bản web hoặc email khác."
+            ? "Email này đã đăng ký bằng Google. Hãy đăng nhập Google trên bản web, bấm “Đặt mật khẩu để dùng trong app” dưới tên tài khoản, rồi quay lại đây đăng nhập bằng email và mật khẩu đó."
             : "Email này đã đăng ký bằng Google – hãy bấm “Tiếp tục với Google”.",
         );
       setStep(r.exists ? "password" : "register");

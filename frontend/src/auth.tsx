@@ -7,6 +7,7 @@ interface AuthState {
   loading: boolean; // đang kiểm tra token đã lưu
   signIn: (token: string, user: User) => void;
   signOut: () => void;
+  updateUser: (user: User) => void; // cập nhật thông tin tài khoản, giữ nguyên phiên
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -36,7 +37,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setOnUnauthorized(null);
   }, [signOut]);
 
-  const value = useMemo(() => ({ user, loading, signIn, signOut }), [user, loading, signIn, signOut]);
+  const value = useMemo(
+    () => ({ user, loading, signIn, signOut, updateUser: setUser }),
+    [user, loading, signIn, signOut],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

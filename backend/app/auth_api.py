@@ -90,6 +90,26 @@ def google(body: GoogleIn) -> dict:
         return _session_out(user)
 
 
+class SetPasswordIn(BaseModel):
+    password: str = Field(min_length=8, max_length=200)
+
+
+@router.post("/set-password")
+def set_password(body: SetPasswordIn, user: User = Depends(require_user)) -> dict:
+    """Tài khoản tạo bằng Google đặt thêm mật khẩu để đăng nhập trong app Android (Google chặn đăng nhập trong WebView).
+
+    Chỉ cho đặt khi tài khoản chưa có mật khẩu – không phải chức năng đổi mật khẩu (đổi cần kiểm tra mật khẩu cũ).
+    """
+    with session() as db:
+        u = db.get(User, user.id)
+        if u.password_hash is not None:
+            raise HTTPException(409, "Tài khoản đã có mật khẩu")
+        u.password_hash = hash_password(body.password)
+        db.commit()
+        db.refresh(u)
+        return user_out(u)
+
+
 @router.get("/me")
 def me(user: User = Depends(require_user)) -> dict:
     return user_out(user)
