@@ -40,3 +40,12 @@ data/raw/**/*.xml
 # File cấu hình máy chủ (chứa key) – chỉ .env.example được lên GitHub
 .env.*
 !.env.example
+
+# Mẫu báo cáo của trường (không phải sản phẩm đồ án)
+Mau_Do_An/
+
+# Tài liệu nộp trường (báo cáo, slide, bản nháp) – không đưa lên kho công khai
+tai_lieu/
+
+# Tệp sao lưu tạm của draw.io
+*.bkp
